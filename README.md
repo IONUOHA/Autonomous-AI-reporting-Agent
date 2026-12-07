@@ -1,4 +1,3 @@
-# Autonomous-AI-reporting-Agent
 # Autonomous AI Workflow & Reporting Agent
 
 A self-hosted, containerized AI agent built with **n8n**, **Docker**, and **Google Gemini** that automates real-time data retrieval, natural-language synthesis, and multi-recipient email reporting.
