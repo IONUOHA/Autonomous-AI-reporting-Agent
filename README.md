@@ -3,7 +3,7 @@
 
 A self-hosted, containerized AI agent built with **n8n**, **Docker**, and **Google Gemini** that automates real-time data retrieval, natural-language synthesis, and multi-recipient email reporting.
 
-![Workflow Architecture](architecture.png)
+
 
 ## Overview
 Designed to eliminate repetitive manual lookups and reporting tasks, this workflow combines scheduled triggers with conversational AI memory and external REST APIs to deliver structured, actionable briefings on demand or on an automated daily schedule.
