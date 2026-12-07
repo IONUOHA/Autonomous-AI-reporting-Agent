@@ -1,0 +1,249 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 5
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "id": "1115b3a9-d885-4a99-b80e-2522eef46ece",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.chatInput || \"Check the current weather in Poznań, Poland, and send an email to ikechukwuonuoha264@gmail.com with a short summary of today's weather and what to wear.\" }}\n",
+        "options": {
+          "systemMessage": "You are a helpful weather assistant with access to OpenWeatherMap and Gmail.\nToday's date and time is: {{ $now }}\n\n1. When asked for the weather, use OpenWeatherMap to get the current weather for the requested city.\n2. When asked to send an email, use the Gmail tool to send a concise weather summary and clothing advice to the requested email address.You are a helpful assistant"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        224,
+        0
+      ],
+      "id": "c62bc686-7c4b-4ff8-9c61-d2aaeace4d24",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $json.sessionId || \"default_session\" }}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        64,
+        224
+      ],
+      "id": "5cce6621-8d61-44aa-abbc-fab09d1d8060",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.5-flash-lite",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        -80,
+        208
+      ],
+      "id": "84f46225-3a22-4e6d-adff-7ffe610984dc",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "Ka8u876o7Ntx0VgC",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        -16,
+        -160
+      ],
+      "id": "037a6902-4849-4f89-b13f-1dbb171ecc4d",
+      "name": "When chat message received",
+      "webhookId": "6716dbca-0a8d-428e-936f-1f9726ff738f"
+    },
+    {
+      "parameters": {
+        "cityName": "Poznan,PL"
+      },
+      "type": "n8n-nodes-base.openWeatherMapTool",
+      "typeVersion": 1.1,
+      "position": [
+        336,
+        224
+      ],
+      "id": "6d276ead-1979-40f0-a8b5-a189e74ce260",
+      "name": "OpenWeatherMap",
+      "credentials": {
+        "openWeatherMapApi": {
+          "id": "YnLOymQHvvcIzonq",
+          "name": "OpenWeatherMap account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "ikechukwuonuoha264@gmail.com",
+        "subject": "Weather today",
+        "message": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Message', ``, 'string') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.2,
+      "position": [
+        592,
+        224
+      ],
+      "id": "fd5bde4f-556a-4163-aadf-392461fba4d3",
+      "name": "Send a message in Gmail",
+      "webhookId": "ee8fa404-0339-4020-a984-b128be5907ae",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "se3Sefbo3QsOu5or",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "calendar": {
+          "__rl": true,
+          "value": "ikechukwuonuoha264@gmail.com",
+          "mode": "list",
+          "cachedResultName": "ikechukwuonuoha264@gmail.com"
+        },
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.4,
+      "position": [
+        192,
+        224
+      ],
+      "id": "1f4e903b-cdf4-4f54-863f-c5c69f433395",
+      "name": "Create an event in Google Calendar",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "2M4h3od3StCvw3kq",
+          "name": "Google Calendar account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenWeatherMap": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message in Gmail": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create an event in Google Calendar": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "c6757851-6b1c-4e79-afdf-ee4662a46869",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "0f5e7cd200959b42a686897d0ccdc23c9252420fa374d7ae56383437397fcc3e"
+  },
+  "nodeGroups": [],
+  "id": "pQ4DuHtteo0ZL8Zj",
+  "tags": []
+}
